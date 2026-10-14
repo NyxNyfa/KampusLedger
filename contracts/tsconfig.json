@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "types": ["mocha", "node"],
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "outDir": "dist"
+  },
+  "include": ["tests/**/*.ts"]
+}

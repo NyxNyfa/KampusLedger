@@ -1,0 +1,19 @@
+{
+  "name": "kampusledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KampusLedger - notarisation integritas dokumen LPJ ormawa di Solana Devnet (MVP Modul 1)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "reset": "node -e \"import('./server/seed.js').then(m=>m.resetDemoData())\"",
+    "test": "node tests/e2e.test.js"
+  },
+  "optionalDependencies": {
+    "@solana/web3.js": "1.95.3"
+  }
+}

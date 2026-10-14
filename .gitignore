@@ -1,0 +1,10 @@
+node_modules/
+server/data/
+.data/
+.env
+dist/
+target/
+test-ledger/
+.anchor/
+*.log
+.DS_Store

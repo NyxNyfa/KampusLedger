@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="KampusLedger - notarasi integritas dokumen LPJ ormawa di Solana Devnet dengan asistensi AI untuk ekstraksi nota belanja."
+    />
+    <meta name="theme-color" content="#4338ca" />
+    <title>KampusLedger — Notarasi Integritas LPJ Ormawa</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234338ca' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="empty" style="min-height: 60vh; justify-content: center">
+        <span class="spinner"></span>
+        <p class="muted">Memuat KampusLedger…</p>
+      </div>
+    </div>
+    <noscript>
+      <p style="padding: 24px">
+        KampusLedger membutuhkan JavaScript aktif untuk menghitung hash dokumen di sisi
+        klien (verifikasi integritas on-chain).
+      </p>
+    </noscript>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
