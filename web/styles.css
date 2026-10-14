@@ -200,6 +200,12 @@ a:hover {
   color: #fff;
 }
 
+.brand > div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
 .brand small {
   display: block;
   font-weight: 500;
