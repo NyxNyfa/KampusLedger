@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Editorial Calm Palette — User Specified (#1B365D, #005A9C, #60C1E5, #A0E0EF) */
+  --bg: #f7f9fb;
+  --surface: #ffffff;
+  --surface-2: #eef5f9;
+  --accent-tint: rgba(160, 224, 239, 0.28);
+
+  --text: #1b365d;
+  --text-muted: #526a85;
+
+  --primary: #005a9c;
+  --primary-strong: #1b365d;
+  --primary-soft: rgba(160, 224, 239, 0.26);
+
+  --accent: #60c1e5;
+  --accent-soft: #a0e0ef;
+
+  --border: rgba(27, 54, 93, 0.11);
+  --border-strong: rgba(27, 54, 93, 0.22);
+
+  /* Calm semantic tokens (low-saturation, WCAG AA on light ground) */
+  --ok: #1b6b53;
+  --ok-soft: #e9f4f0;
+  --warn: #8a5612;
+  --warn-soft: #f9f3e8;
+  --danger: #a3332d;
+  --danger-soft: #fbedec;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  background: var(--primary);
+  color: #ffffff;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Override Solana Wallet Adapter modal/button to match Editorial Calm */
+.wallet-adapter-button {
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  background-color: var(--primary) !important;
+  color: #ffffff !important;
+  border-radius: 4px !important;
+  height: 36px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  padding: 0 14px !important;
+}
+
+.wallet-adapter-button:not([disabled]):hover {
+  background-color: var(--primary-strong) !important;
+}

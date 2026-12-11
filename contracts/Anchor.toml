@@ -4,19 +4,17 @@
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-# Placeholder program id. Replace with YOUR devnet program id after `anchor build`.
-# This default value is the well-known system-program id and is NOT a secret.
-kampus_ledger = "11111111111111111111111111111111"
-
 [programs.devnet]
+kampus_ledger = "Gnu4SkaK25kZbeUckqGLHJZ4kEqQ5RmiaXfc1jctF22J"
+
+[programs.localnet]
 kampus_ledger = "11111111111111111111111111111111"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "devnet"
+cluster = "Devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

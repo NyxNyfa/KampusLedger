@@ -14,7 +14,7 @@
 use anchor_lang::prelude::*;
 
 // NOTE: placeholder id (system program). Replace after `anchor build`.
-declare_id!("11111111111111111111111111111111");
+declare_id!("Gnu4SkaK25kZbeUckqGLHJZ4kEqQ5RmiaXfc1jctF22J");
 
 /// Max length of the IPFS CID / metadata URI stored on-chain.
 pub const MAX_METADATA_CID_LEN: usize = 96;

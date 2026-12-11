@@ -1,0 +1,121 @@
+services:
+  # Build Anchor smart contract inside Docker (no host Rust/Solana needed)
+  anchor-build:
+    profiles: ["build"]
+    image: backpackapp/build:v0.30.1
+    working_dir: /workdir
+    volumes:
+      - ./contracts:/workdir
+      - cargo_registry:/root/.cargo/registry
+    command: >
+      bash -lc "anchor build --no-idl && anchor keys sync && anchor build --no-idl && solana-keygen pubkey target/deploy/kampus_ledger-keypair.json"
+
+  # Solana Local Test Validator (persistent ledger, preloaded program)
+  solana-validator:
+    image: backpackapp/build:v0.30.1
+    container_name: kampusledger-solana
+    restart: unless-stopped
+    command: >
+      solana-test-validator
+      --ledger /ledger
+      --bind-address 0.0.0.0
+      --rpc-port 8899
+      --limit-ledger-size 50000000
+      --bpf-program /programs/kampus_ledger-keypair.json /programs/kampus_ledger.so
+      --quiet
+    ports:
+      - "8899:8899"
+      - "8900:8900"
+    volumes:
+      - ./contracts/target/deploy:/programs:ro
+      - solana_ledger:/ledger
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+    healthcheck:
+      test: ["CMD-SHELL", "solana cluster-version -u http://127.0.0.1:8899"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # PostgreSQL Database Service
+  postgres:
+    image: postgres:16-alpine
+    container_name: kampusledger-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kampususer
+      POSTGRES_PASSWORD: kampussecret
+      POSTGRES_DB: kampusledger
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kampususer -d kampusledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Kubo IPFS Node (real local/self-hosted IPFS pinning for LPJ PDFs)
+  ipfs:
+    image: ipfs/kubo:v0.30.0
+    container_name: kampusledger-ipfs
+    restart: unless-stopped
+    environment:
+      IPFS_PROFILE: server
+    ports:
+      - "${IPFS_API_PORT:-5001}:5001"
+      - "${IPFS_GATEWAY_PORT:-8081}:8080"
+    volumes:
+      - ipfs_data:/data/ipfs
+    healthcheck:
+      test: ["CMD-SHELL", "ipfs id >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Next.js Full-Stack Application (optional container profile)
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SOLANA_NETWORK: localnet
+        NEXT_PUBLIC_SOLANA_RPC_URL: http://127.0.0.1:8899
+        NEXT_PUBLIC_PROGRAM_ID: ${PROGRAM_ID:-}
+    container_name: kampusledger-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_SOLANA_NETWORK=localnet
+      - NEXT_PUBLIC_SOLANA_RPC_URL=http://127.0.0.1:8899
+      - NEXT_PUBLIC_PROGRAM_ID=${PROGRAM_ID:-}
+      - SOLANA_RPC_URL=http://solana-validator:8899
+      - PROGRAM_ID=${PROGRAM_ID:-}
+      - DATABASE_URL=postgresql://kampususer:kampussecret@postgres:5432/kampusledger
+      - IPFS_API_URL=http://ipfs:5001
+      - IPFS_GATEWAY_URL=http://127.0.0.1:8081
+      - DATA_DIR=/app/server/data
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - PINATA_JWT=${PINATA_JWT:-}
+    depends_on:
+      solana-validator:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      ipfs:
+        condition: service_healthy
+    volumes:
+      - app_data:/app/server/data
+
+volumes:
+  pgdata:
+  app_data:
+  solana_ledger:
+  ipfs_data:
+  cargo_registry:

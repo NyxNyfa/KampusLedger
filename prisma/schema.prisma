@@ -1,0 +1,164 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  ORMAWA
+  KEUANGAN
+  KEMAHASISWAAN
+}
+
+enum ActivityStatus {
+  SUBMITTED
+  REVISION_REQUESTED
+  APPROVED
+  DISBURSEMENT_RECORDED
+  DISBURSED
+  LPJ_SUBMITTED
+  FINALIZED
+}
+
+enum FileCategory {
+  PROPOSAL_PDF
+  RECEIPT_IMAGE
+  TRANSFER_PROOF
+  LPJ_PDF
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  role          UserRole
+  name          String
+  organization  String
+  walletAddress String?  @unique
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  activities    Activity[]     @relation("ActivityCreator")
+  uploadedFiles StoredFile[]   @relation("FileUploader")
+  receipts      Receipt[]      @relation("ReceiptUploader")
+  disbursements Disbursement[] @relation("DisbursementRecorder")
+  auditLogs     AuditLog[]     @relation("AuditActor")
+}
+
+model StoredFile {
+  id           String       @id @default(cuid())
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  sha256Hex    String
+  storagePath  String
+  category     FileCategory
+  uploadedById String?
+  uploadedBy   User?        @relation("FileUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now())
+
+  proposalActivities Activity[]     @relation("ActivityProposalFile")
+  lpjActivities      Activity[]     @relation("ActivityLpjFile")
+  receipts           Receipt[]
+  disbursements      Disbursement[]
+
+  @@index([sha256Hex])
+  @@index([category])
+}
+
+model Activity {
+  id                  String         @id @default(cuid())
+  activityIdNumber    Int            @unique @default(autoincrement())
+  title               String
+  description         String
+  organization        String
+  fiscalYear          Int
+  budgetRequested     BigInt
+  budgetApproved      BigInt?
+  status              ActivityStatus @default(SUBMITTED)
+  revisionNotes       String?
+  proposalFileId      String?
+  proposalFile        StoredFile?    @relation("ActivityProposalFile", fields: [proposalFileId], references: [id], onDelete: SetNull)
+  lpjFileId           String?
+  lpjFile             StoredFile?    @relation("ActivityLpjFile", fields: [lpjFileId], references: [id], onDelete: SetNull)
+  lpjSha256Hex        String?
+  lpjIpfsCid          String?
+  lpjIpfsGatewayUrl   String?
+  lpjIpfsProvider     String?
+  solanaPda           String?
+  approveTxSignature  String?
+  disburseTxSignature String?
+  notarizeTxSignature String?
+  createdById         String
+  createdBy           User           @relation("ActivityCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  receipts      Receipt[]
+  disbursements Disbursement[]
+
+  @@index([status])
+  @@index([createdById])
+  @@index([fiscalYear])
+}
+
+model Receipt {
+  id           String     @id @default(cuid())
+  activityId   String
+  activity     Activity   @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  fileId       String
+  file         StoredFile @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  imageHash    String     @unique
+  vendor       String
+  receiptDate  String
+  totalAmount  BigInt
+  itemsJson    String
+  confidence   Float
+  ocrModel     String
+  uploadedById String
+  uploadedBy   User       @relation("ReceiptUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  createdAt    DateTime   @default(now())
+
+  @@index([activityId])
+}
+
+model Disbursement {
+  id                 String      @id @default(cuid())
+  activityId         String
+  activity           Activity    @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  amount             BigInt
+  bankRef            String
+  transferDate       String
+  notes              String?
+  proofFileId        String?
+  proofFile          StoredFile? @relation(fields: [proofFileId], references: [id], onDelete: SetNull)
+  recordedById       String
+  recordedBy         User        @relation("DisbursementRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  recordedByName     String
+  onChainTxSignature String?
+  createdAt          DateTime    @default(now())
+
+  @@index([activityId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actor       User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail  String?
+  actorRole   String
+  action      String
+  entityType  String
+  entityId    String?
+  detailsJson String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
